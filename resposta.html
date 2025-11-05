@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Tech4FM - Chamada Ao Vivo</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    .caller { margin-bottom: 8px; }
+    button { padding: 8px 12px; border-radius:6px; }
+    #log { margin-top:16px; white-space:pre-wrap; border-top:1px solid #ddd; padding-top:10px; }
+  </style>
+</head>
+<body>
+  <h1>Tech4FM — Chamada Ao Vivo</h1>
+  <p>Clique em um ouvinte para simular a ligação. O primeiro que responder exatamente <strong>Tech4FM é show</strong> ganha a camiseta. Não vale "alô".</p>
+
+  <div id="callers"></div>
+
+  <div id="log"></div>
+
+  <script>
+    // cria 6 ouvintes de exemplo
+    const nomes = ['Ana', 'Bruno', 'Carla', 'Diego', 'Eduarda', 'Fábio'];
+    const callersDiv = document.getElementById('callers');
+    const logDiv = document.getElementById('log');
+
+    function normaliza(s) {
+      return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
+    }
+    const fraseAlvo = normaliza('Tech4FM é show');
+    let vencedor = null;
+
+    function escreveLog(txt) {
+      logDiv.textContent = txt + '\n\n' + logDiv.textContent;
+    }
+
+    function atender(nome) {
+      if (vencedor) {
+        escreveLog(`(${nome}) tentou atender, mas já temos vencedor: ${vencedor}.`);
+        return;
+      }
+      const resp = prompt(`${nome}, diga a frase (não diga "alô"):`);
+      if (resp === null) {
+        escreveLog(`${nome} desligou antes de responder.`);
+        return;
+      }
+      const ans = normaliza(resp);
+      if (ans.includes('alo')) {
+        escreveLog(`${nome} disse "${resp}" — resposta inválida (alô não conta).`);
+        return;
+      }
+      if (ans === fraseAlvo) {
+        vencedor = nome;
+        escreveLog(`${nome} disse "${resp}" — ACERTOU! Ganhou a camiseta!`);
+      } else {
+        escreveLog(`${nome} disse "${resp}" — não é a frase correta.`);
+      }
+    }
+
+    // monta botões
+    nomes.forEach(n => {
+      const d = document.createElement('div');
+      d.className = 'caller';
+      const btn = document.createElement('button');
+      btn.textContent = `Atender: ${n}`;
+      btn.onclick = () => atender(n);
+      d.appendChild(btn);
+      callersDiv.appendChild(d);
+    });
+  </script>
+  <script src="resposta.js"></script>
+</body>
+</html>
